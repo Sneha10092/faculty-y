@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduLearn - Faculty Course Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="brand">Edu<span>Learn</span></div>
+            <div class="nav-menu">
+                <a href="#courses">Courses</a>
+                <a href="#faculty">Faculty</a>
+            </div>
+        </div>
+        <div class="nav-right">
+            {% if session.get('user_id') %}
+                <span class="nav-greeting">Hello, {{ session['user_name'].split()[0] }}</span>
+                <a href="/cart" class="cart-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    Cart
+                    {% if cart_count > 0 %}
+                        <span class="cart-badge">{{ cart_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="/logout" class="btn-outline-sm">Logout</a>
+            {% else %}
+                <a href="/login" class="btn-outline-sm">Login</a>
+                <a href="/signup" class="btn-filled-sm">Sign Up Free</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-bar">
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">
+                    {% if category == 'success' %}&#10003;{% elif category == 'error' %}&#33;{% else %}&#8505;{% endif %}
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">&#127891; India's Premier Online Learning Platform</div>
+            <h1>Learn from the Best<br><span>Faculty in India</span></h1>
+            <p>Expert-led courses in Programming, Web Development, Data Science, AI/ML and more. Learn at your own pace with industry-ready curriculum.</p>
+            <div class="hero-actions">
+                <a href="#courses" class="btn-hero-primary">Explore Courses</a>
+                {% if not session.get('user_id') %}
+                <a href="/signup" class="btn-hero-secondary">Join Free Today</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-graphic">
+            <div class="hero-card-float card-1">
+                <span>&#127881;</span>
+                <div>
+                    <strong>15,700+</strong>
+                    <small>Students Enrolled</small>
+                </div>
+            </div>
+            <div class="hero-card-float card-2">
+                <span>&#11088;</span>
+                <div>
+                    <strong>4.8 / 5.0</strong>
+                    <small>Average Rating</small>
+                </div>
+            </div>
+            <div class="hero-card-float card-3">
+                <span>&#127942;</span>
+                <div>
+                    <strong>{{ stats.courses }} Courses</strong>
+                    <small>Expert-Curated</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <strong>{{ stats.courses }}</strong>
+            <span>Courses Available</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <strong>{{ stats.faculty }}</strong>
+            <span>Expert Faculty</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <strong>15,700+</strong>
+            <span>Students Enrolled</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <strong>4.8 &#11088;</strong>
+            <span>Average Rating</span>
+        </div>
+    </div>
+
+    <!-- COURSES SECTION -->
+    <section class="section" id="courses">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-badge">Our Curriculum</div>
+                <h2>Explore All Courses</h2>
+                <p>Carefully designed by expert faculty to build real-world skills from day one.</p>
+            </div>
+
+            <!-- Search Bar -->
+            <form action="/search" method="GET" class="search-form">
+                <div class="search-input-wrap">
+                    <svg class="search-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    <input type="text" name="query" class="search-input"
+                        placeholder="Search courses by title or topic..."
+                        value="{{ search_query if search_query else '' }}"
+                        autocomplete="off">
+                </div>
+                <button type="submit" class="search-btn">Search</button>
+                {% if search_query %}
+                <a href="/" class="search-clear-btn">&#10005; Clear</a>
+                {% endif %}
+            </form>
+
+            <!-- Search Result Info -->
+            {% if search_query is defined and search_query %}
+            <div class="search-result-info">
+                {% if courses %}
+                    &#128269; Showing <strong>{{ courses|length }}</strong> result{% if courses|length != 1 %}s{% endif %} for &ldquo;<strong>{{ search_query }}</strong>&rdquo;
+                {% else %}
+                    &#128269; No courses found for &ldquo;<strong>{{ search_query }}</strong>&rdquo;
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Category Filter (hidden during search) -->
+            {% if not search_query %}
+            <div class="category-filter">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="Programming">Programming</button>
+                <button class="filter-btn" data-filter="Web Dev">Web Dev</button>
+                <button class="filter-btn" data-filter="Data Science">Data Science</button>
+                <button class="filter-btn" data-filter="AI & ML">AI & ML</button>
+                <button class="filter-btn" data-filter="Database">Database</button>
+                <button class="filter-btn" data-filter="DevOps">DevOps</button>
+                <button class="filter-btn" data-filter="Security">Security</button>
+            </div>
+            {% endif %}
+
+            <div class="courses-grid" id="coursesGrid">
+                {% set icons = {
+                    'Programming': '&#128187;',
+                    'Web Dev': '&#127758;',
+                    'Data Science': '&#128200;',
+                    'AI & ML': '&#129504;',
+                    'Database': '&#128190;',
+                    'DevOps': '&#9881;',
+                    'Security': '&#128274;',
+                    'General': '&#128218;'
+                } %}
+                {% set level_colors = {'Beginner': '#28a745', 'Intermediate': '#fd7e14', 'Advanced': '#dc3545'} %}
+
+                {% if courses %}
+                {% for course in courses %}
+                <div class="course-card" data-category="{{ course['category'] }}">
+                    <div class="course-card-top">
+                        <div class="course-icon-wrap">
+                            <span class="course-icon">{{ icons.get(course['category'], '&#128218;') }}</span>
+                        </div>
+                        <div class="course-meta-top">
+                            <span class="level-badge" style="background:{{ level_colors.get(course['level'], '#28a745') }}20; color:{{ level_colors.get(course['level'], '#28a745') }};">{{ course['level'] }}</span>
+                            <span class="category-tag">{{ course['category'] }}</span>
+                        </div>
+                    </div>
+                    <div class="course-card-body">
+                        <h3>{{ course['title'] }}</h3>
+                        <p class="course-desc">{{ course['description'][:110] }}{% if course['description']|length > 110 %}...{% endif %}</p>
+                        <div class="course-instructor">
+                            <div class="instructor-avatar" style="background: #e94560;">{{ course['instructor'].split()[1][0] if course['instructor'].split()|length > 1 else course['instructor'][0] }}</div>
+                            <span>{{ course['instructor'] }}</span>
+                        </div>
+                        <div class="course-info-row">
+                            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> {{ course['duration'] }}</span>
+                            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Certificate</span>
+                        </div>
+                    </div>
+                    <div class="course-card-footer">
+                        <div class="course-price">&#8377;{{ "%.0f"|format(course['price']) }}</div>
+                        <div class="course-action">
+                            {% if course['id'] in enrolled_ids %}
+                                <a href="/course/{{ course['id'] }}" class="btn-enroll enrolled">Open Course</a>
+                            {% elif course['id'] in cart_ids %}
+                                <a href="/cart" class="btn-enroll in-cart">In Cart</a>
+                            {% elif session.get('user_id') %}
+                                <a href="/add_to_cart/{{ course['id'] }}" class="btn-enroll">Add to Cart</a>
+                            {% else %}
+                                <a href="/login" class="btn-enroll">Login to Enroll</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="search-no-results">
+                    <span class="empty-icon">&#128269;</span>
+                    <h3>No courses found</h3>
+                    <p>Try different keywords or <a href="/">browse all courses</a>.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- AI RECOMMENDATIONS SECTION -->
+    {% if session.get('user_id') %}
+    <section class="section" id="recommendations" style="background:#f0f4ff;">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-badge">&#129504; AI Powered</div>
+                <h2>Recommended For You</h2>
+                <p>Courses picked based on your enrolled subjects and learning interests.</p>
+            </div>
+            <div id="rec-container">
+                <div style="text-align:center; padding:20px; color:#666;">Loading recommendations...</div>
+            </div>
+            <div style="text-align:center; margin-top:20px;">
+                <a href="/recommendations" class="btn-hero-secondary" style="display:inline-block;">View All Recommendations</a>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- FACULTY SECTION -->
+    <section class="section section-alt" id="faculty">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-badge">Meet the Experts</div>
+                <h2>Our Distinguished Faculty</h2>
+                <p>Learn from industry veterans and academic experts with decades of combined experience.</p>
+            </div>
+            <div class="faculty-grid">
+                {% for f in faculty %}
+                <div class="faculty-card">
+                    <div class="faculty-avatar" style="background: {{ f['color'] }};">{{ f['avatar'] }}</div>
+                    <div class="faculty-info">
+                        <h3>{{ f['name'] }}</h3>
+                        <p class="faculty-title">{{ f['title'] }}</p>
+                        <p class="faculty-bio">{{ f['bio'] }}</p>
+                        <div class="faculty-stats">
+                            <div class="fstat">
+                                <strong>{{ f['courses'] }}</strong>
+                                <span>Courses</span>
+                            </div>
+                            <div class="fstat">
+                                <strong>{{ "{:,}".format(f['students']) }}+</strong>
+                                <span>Students</span>
+                            </div>
+                            <div class="fstat">
+                                <strong>&#11088; 4.8</strong>
+                                <span>Rating</span>
+                            </div>
+                        </div>
+                        <div class="faculty-spec-tag">{{ f['specialization'] }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <div class="brand">Edu<span>Learn</span></div>
+                    <p>Empowering students across India with quality education from expert faculty.</p>
+                </div>
+                <div class="footer-links">
+                    <div>
+                        <strong>Platform</strong>
+                        <a href="#courses">All Courses</a>
+                        <a href="#faculty">Faculty</a>
+                        <a href="/login">Login</a>
+                        <a href="/signup">Sign Up</a>
+                    </div>
+                    <div>
+                        <strong>Categories</strong>
+                        <a href="#courses">Programming</a>
+                        <a href="#courses">Web Dev</a>
+                        <a href="#courses">Data Science</a>
+                        <a href="#courses">AI & ML</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2025 EduLearn. Faculty Course Management System.</span>
+                <span>Built with Flask &amp; SQLite</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- CHATBOT UI -->
+    <div id="chatbot-widget">
+        <button id="chatbot-toggle" onclick="toggleChat()" title="Chat with EduLearn Assistant">
+            <span id="chat-icon">&#129302;</span>
+        </button>
+        <div id="chatbot-box">
+            <div class="chat-header">
+                <span>&#129302; EduLearn Assistant</span>
+                <button onclick="toggleChat()" class="chat-close">&#10005;</button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-msg bot">
+                    <span>Hello! I am your EduLearn Assistant. Ask me about courses, enrollment, quizzes or anything else!</span>
+                </div>
+            </div>
+            <div class="chat-input-row">
+                <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()">&#9654;</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Category filter
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const courseCards = document.querySelectorAll('.course-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.dataset.filter;
+                courseCards.forEach(card => {
+                    if (filter === 'all' || card.dataset.category === filter) {
+                        card.style.display = 'flex';
+                        card.style.animation = 'fadeIn 0.3s ease';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Chatbot
+        function toggleChat() {
+            const box = document.getElementById('chatbot-box');
+            box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+            if (box.style.display === 'flex') document.getElementById('chatInput').focus();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            appendMsg(msg, 'user');
+            input.value = '';
+
+            appendMsg('Thinking...', 'bot typing');
+
+            fetch('/chatbot', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg })
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.querySelector('.typing').remove();
+                appendMsg(data.reply, 'bot');
+            })
+            .catch(() => {
+                document.querySelector('.typing').remove();
+                appendMsg('Sorry, something went wrong. Please try again.', 'bot');
+            });
+        }
+
+        function appendMsg(text, type) {
+            const box = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'chat-msg ' + type;
+            div.innerHTML = '<span>' + text + '</span>';
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // Load recommendations inline
+        {% if session.get('user_id') %}
+        fetch('/recommendations')
+            .then(r => r.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const grid = doc.querySelector('.courses-grid') || doc.querySelector('.empty-state');
+                if (grid) {
+                    document.getElementById('rec-container').innerHTML = grid.outerHTML;
+                } else {
+                    document.getElementById('rec-container').innerHTML = '<p style="text-align:center;color:#666;">Enroll in a course to get recommendations!</p>';
+                }
+            })
+            .catch(() => {
+                document.getElementById('rec-container').innerHTML = '<p style="text-align:center;color:#666;">Enroll in a course to get recommendations!</p>';
+            });
+        {% endif %}
+    </script>
+</body>
+</html>

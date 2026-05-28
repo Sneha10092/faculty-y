@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Faculty CMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">Edu<span>Learn</span></div>
+        <div class="nav-links">
+            <span style="color:#aaa; font-size:0.9rem;">Hello, {{ session['user_name'] }}</span>
+            <a href="/cart" class="cart-btn">
+                &#128722; Cart
+                {% if cart_count > 0 %}
+                    <span style="background:white; color:#e94560; border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:800;">{{ cart_count }}</span>
+                {% endif %}
+            </a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    <div class="page-header">
+        <h1>Explore Courses</h1>
+        <p>Invest in your skills. Learn from the best.</p>
+    </div>
+
+    <div class="container">
+        <div class="section-title" style="margin-bottom:24px;">
+            <h2>Available Courses</h2>
+            <p>{{ courses|length }} courses available</p>
+        </div>
+
+        {% if courses %}
+        <div class="courses-grid">
+            {% set icons = ['&#128187;', '&#127758;', '&#9889;', '&#128200;', '&#129504;'] %}
+            {% for course in courses %}
+            <div class="course-card">
+                <div class="course-card-header">
+                    <span class="course-icon">{{ icons[loop.index0 % icons|length] }}</span>
+                    <h3>{{ course['title'] }}</h3>
+                </div>
+                <div class="course-card-body">
+                    <p>{{ course['description'] }}</p>
+                    <div class="course-price">&#8377;{{ "%.0f"|format(course['price']) }} <span>one-time</span></div>
+
+                    <div class="course-actions">
+                        {% if course['id'] in enrolled_ids %}
+                            <span class="badge badge-enrolled" style="padding:8px 16px;">&#10003; Enrolled</span>
+                            <a href="/course/{{ course['id'] }}" class="btn btn-success" style="flex:1;">Open Course</a>
+                        {% elif course['id'] in cart_ids %}
+                            <span class="badge badge-in-cart" style="padding:8px 16px;">In Cart</span>
+                            <a href="/cart" class="btn btn-secondary" style="flex:1;">View Cart</a>
+                        {% else %}
+                            <a href="/add_to_cart/{{ course['id'] }}" class="btn btn-primary">Add to Cart</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">&#128214;</span>
+            <h2>No courses available</h2>
+            <p>Check back later for new courses.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

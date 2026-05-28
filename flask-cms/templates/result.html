@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Result - EduLearn</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="inner-navbar">
+        <a href="/" class="brand">Edu<span>Learn</span></a>
+        <div class="nav-links">
+            <a href="/">All Courses</a>
+            <a href="/cart" class="cart-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Cart
+                {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+            </a>
+            <a href="/logout" class="logout-link">Logout</a>
+        </div>
+    </nav>
+
+    <div class="result-wrapper">
+        <div class="result-card">
+            <div class="score-circle
+                {% if percentage >= 80 %}score-excellent
+                {% elif percentage >= 60 %}score-good
+                {% elif percentage >= 40 %}score-average
+                {% else %}score-poor{% endif %}">
+                <span class="pct">{{ percentage }}%</span>
+                <span class="label">SCORE</span>
+            </div>
+
+            <h2>
+                {% if percentage >= 80 %}Excellent Work!
+                {% elif percentage >= 60 %}Good Job!
+                {% elif percentage >= 40 %}Keep Practising
+                {% else %}Better Luck Next Time
+                {% endif %}
+            </h2>
+
+            <p class="result-detail">
+                You scored <strong>{{ score }} out of {{ total }}</strong> on the quiz for
+            </p>
+            <p class="result-pct">{{ course['title'] }}</p>
+
+            <p class="result-msg">
+                {% if percentage >= 80 %}
+                    &#127881; Outstanding! You have a strong grasp of this topic.
+                {% elif percentage >= 60 %}
+                    &#128522; Great effort! Review a couple of topics to sharpen further.
+                {% elif percentage >= 40 %}
+                    &#128218; You're on the right track. Re-watch the course and try again.
+                {% else %}
+                    &#128279; Don't give up — watch the full course once more and retake the quiz.
+                {% endif %}
+            </p>
+
+            <div class="result-actions">
+                <a href="/quiz/{{ course['id'] }}" class="btn btn-primary">Retake Quiz</a>
+                <a href="/course/{{ course['id'] }}" class="btn btn-secondary">Back to Course</a>
+                <a href="/" class="btn btn-secondary">All Courses</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

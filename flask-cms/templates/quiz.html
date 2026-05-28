@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - {{ course['title'] }} - EduLearn</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="inner-navbar">
+        <a href="/" class="brand">Edu<span>Learn</span></a>
+        <div class="nav-links">
+            <a href="/course/{{ course_id }}">&#8592; Back to Course</a>
+            <a href="/cart" class="cart-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Cart
+                {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+            </a>
+            <a href="/logout" class="logout-link">Logout</a>
+        </div>
+    </nav>
+
+    <div class="quiz-wrapper">
+        <div class="quiz-header">
+            <h2>&#9997; {{ course['title'] }} — Quiz</h2>
+            <p>{{ questions|length }} questions &bull; Select one answer per question &bull; Submit when done</p>
+        </div>
+
+        <form method="POST" action="/result" id="quizForm">
+            <input type="hidden" name="course_id" value="{{ course_id }}">
+
+            {% for q in questions %}
+            {% set q_idx = loop.index0 %}
+            <div class="question-card">
+                <div class="q-number">Question {{ loop.index }} of {{ questions|length }}</div>
+                <h3>{{ q['question'] }}</h3>
+                <ul class="options-list">
+                    {% for option in q['options'] %}
+                    <li>
+                        <label class="option-label">
+                            <input type="radio" name="q{{ q_idx }}" value="{{ loop.index0 }}" required>
+                            {{ option }}
+                        </label>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+
+            <div class="quiz-submit">
+                <p>Make sure you have answered all {{ questions|length }} questions before submitting.</p>
+                <button type="submit" class="btn btn-primary" style="padding:14px 44px; font-size:1rem;">
+                    Submit Quiz
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            const total = {{ questions|length }};
+            for (let i = 0; i < total; i++) {
+                if (!document.querySelector('input[name="q' + i + '"]:checked')) {
+                    e.preventDefault();
+                    alert('Please answer question ' + (i + 1) + ' before submitting.');
+                    return false;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course['title'] }} - EduLearn</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="inner-navbar">
+        <a href="/" class="brand">Edu<span>Learn</span></a>
+        <div class="nav-links">
+            <a href="/">All Courses</a>
+            <a href="/cart" class="cart-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Cart
+                {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+            </a>
+            <a href="/logout" class="logout-link">Logout</a>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-bar">
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="course-wrapper">
+        <div class="breadcrumb">
+            <a href="/">Home</a>
+            <span>&#8250;</span>
+            <span>{{ course['category'] }}</span>
+            <span>&#8250;</span>
+            <span>{{ course['title'] }}</span>
+        </div>
+
+        <div class="video-card">
+            <div class="video-container">
+                <iframe src="{{ course['video_url'] }}"
+                    title="{{ course['title'] }}"
+                    allowfullscreen
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+                </iframe>
+            </div>
+            <div class="video-info">
+                <h2>{{ course['title'] }}</h2>
+                <div class="video-meta">
+                    <span>{{ course['category'] }}</span>
+                    <span>{{ course['level'] }}</span>
+                    <span>&#128336; {{ course['duration'] }}</span>
+                    <span>by {{ course['instructor'] }}</span>
+                </div>
+                <p>{{ course['description'] }}</p>
+                <div class="video-actions">
+                    <a href="/quiz/{{ course['id'] }}" class="btn btn-primary">&#9997; Take Quiz</a>
+                    <a href="/" class="btn btn-secondary">&#8592; Back to Courses</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="course-features">
+            <h3>&#127891; What You Get</h3>
+            <ul class="feature-list">
+                <li><span class="check">&#10003;</span> Full video access forever</li>
+                <li><span class="check">&#10003;</span> MCQ Quiz after course</li>
+                <li><span class="check">&#10003;</span> Instant score & result</li>
+                <li><span class="check">&#10003;</span> Certificate of completion</li>
+                <li><span class="check">&#10003;</span> Expert faculty instruction</li>
+                <li><span class="check">&#10003;</span> Retake quiz anytime</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

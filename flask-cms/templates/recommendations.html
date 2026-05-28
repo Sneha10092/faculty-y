@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommended Courses - EduLearn</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="inner-navbar">
+        <a href="/" class="brand">Edu<span>Learn</span></a>
+        <div class="nav-links">
+            <a href="/">All Courses</a>
+            <a href="/cart" class="cart-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Cart
+                {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+            </a>
+            <a href="/logout" class="logout-link">Logout</a>
+        </div>
+    </nav>
+
+    <div class="page-hero">
+        <div class="container">
+            <div class="section-badge" style="display:inline-block; margin-bottom:12px;">&#129504; AI Powered</div>
+            <h1>Recommended For You</h1>
+            <p>Courses picked based on your learning history and interests</p>
+        </div>
+    </div>
+
+    <div class="container" style="padding: 40px 20px;">
+        {% if recommended %}
+            {% set icons = {
+                'Programming': '&#128187;',
+                'Web Dev': '&#127758;',
+                'Data Science': '&#128200;',
+                'AI & ML': '&#129504;',
+                'Database': '&#128190;',
+                'DevOps': '&#9881;',
+                'Security': '&#128274;',
+                'General': '&#128218;'
+            } %}
+            {% set level_colors = {'Beginner': '#28a745', 'Intermediate': '#fd7e14', 'Advanced': '#dc3545'} %}
+            <div class="courses-grid">
+                {% for course in recommended %}
+                <div class="course-card">
+                    <div class="course-card-top">
+                        <div class="course-icon-wrap">
+                            <span class="course-icon">{{ icons.get(course['category'], '&#128218;') }}</span>
+                        </div>
+                        <div class="course-meta-top">
+                            <span class="level-badge" style="background:{{ level_colors.get(course['level'], '#28a745') }}20; color:{{ level_colors.get(course['level'], '#28a745') }};">{{ course['level'] }}</span>
+                            <span class="category-tag">{{ course['category'] }}</span>
+                        </div>
+                    </div>
+                    <div class="course-card-body">
+                        <h3>{{ course['title'] }}</h3>
+                        <p class="course-desc">{{ course['description'][:110] }}{% if course['description']|length > 110 %}...{% endif %}</p>
+                        <div class="course-instructor">
+                            <div class="instructor-avatar" style="background:#e94560;">{{ course['instructor'].split()[1][0] if course['instructor'].split()|length > 1 else course['instructor'][0] }}</div>
+                            <span>{{ course['instructor'] }}</span>
+                        </div>
+                        <div class="course-info-row">
+                            <span>&#128336; {{ course['duration'] }}</span>
+                            <span>&#10003; Certificate</span>
+                        </div>
+                    </div>
+                    <div class="course-card-footer">
+                        <div class="course-price">&#8377;{{ "%.0f"|format(course['price']) }}</div>
+                        <div class="course-action">
+                            {% if course['id'] in enrolled_ids %}
+                                <a href="/course/{{ course['id'] }}" class="btn-enroll enrolled">Open Course</a>
+                            {% elif course['id'] in cart_ids %}
+                                <a href="/cart" class="btn-enroll in-cart">In Cart</a>
+                            {% else %}
+                                <a href="/add_to_cart/{{ course['id'] }}" class="btn-enroll">Add to Cart</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-icon">&#129504;</span>
+                <h2>No Recommendations Yet</h2>
+                <p>Enroll in your first course and we will recommend similar courses based on your interests!</p>
+                <a href="/" class="btn btn-primary" style="display:inline-block; padding:12px 28px;">Browse Courses</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

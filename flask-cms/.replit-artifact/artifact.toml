@@ -1,0 +1,13 @@
+kind = "web"
+previewPath = "/"
+title = "Faculty Course Management"
+version = "1.0.0"
+id = "flask-cms-faculty-001"
+
+[[services]]
+localPort = 5000
+name = "Flask App"
+paths = ["/"]
+
+[services.development]
+run = "cd /home/runner/workspace/artifacts/flask-cms && python app.py"
